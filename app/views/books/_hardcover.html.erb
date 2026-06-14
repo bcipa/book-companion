@@ -1,0 +1,24 @@
+<%# Hardcover search: input lives outside the Turbo Frame so debounced typing
+    doesn't lose focus; only the results frame reloads. %>
+<div class="rounded-xl border border-stone-200 bg-stone-50 p-4">
+  <% if Hardcover.configured? %>
+    <%= form_with url: search_books_path, method: :get,
+          data: { turbo_frame: "hardcover_results", action: "input->hardcover#search" } do %>
+      <%= text_field_tag :q, nil,
+            placeholder: "Search Hardcover by title or author…",
+            autocomplete: "off",
+            data: { hardcover_target: "query" },
+            class: "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-stone-500 focus:ring-stone-500" %>
+    <% end %>
+
+    <%= turbo_frame_tag "hardcover_results" do %>
+      <p class="mt-2 text-xs text-stone-400">Start typing to search Hardcover and autofill the form below.</p>
+    <% end %>
+  <% else %>
+    <p class="text-sm text-stone-500">
+      Connect Hardcover to search and autofill books. Set the
+      <code class="rounded bg-stone-200 px-1">HARDCOVER_API_TOKEN</code> environment variable to your token from
+      <%= link_to "hardcover.app/account/api", "https://hardcover.app/account/api", target: "_blank", rel: "noopener", class: "underline" %>.
+    </p>
+  <% end %>
+</div>

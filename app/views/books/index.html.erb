@@ -1,0 +1,54 @@
+<% content_for :title, "My Library" %>
+
+<div class="mb-6">
+  <h1 class="text-3xl font-bold tracking-tight text-stone-900">My Library</h1>
+  <p class="mt-1 text-stone-500">Your reading companion — <%= pluralize(@books_by_status.values.sum(&:size), "book") %><%= @status ? " #{@status}" : "" %>.</p>
+</div>
+
+<% if @has_books %>
+  <%# Filter + sort bar %>
+  <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap items-center gap-2">
+      <% [["All", nil]].concat(Book::STATUS_ORDER.map { |s| [s.titleize, s] }).each do |label, value| %>
+        <%= link_to label, books_path(status: value, sort: @sort),
+              class: "rounded-full px-3 py-1.5 text-sm font-medium transition #{@status == value ? "bg-stone-900 text-white" : "border border-stone-300 bg-white text-stone-600 hover:bg-stone-50"}" %>
+      <% end %>
+    </div>
+
+    <%= form_with url: books_path, method: :get, data: { controller: "autosubmit", action: "change->autosubmit#submit" }, class: "flex items-center gap-2" do %>
+      <%= hidden_field_tag :status, @status %>
+      <label for="sort" class="text-sm text-stone-500">Sort</label>
+      <%= select_tag :sort,
+            options_for_select(BooksController::SORTS.map { |key, opts| [opts[:label], key] }, @sort),
+            class: "rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-stone-500 focus:ring-stone-500" %>
+      <noscript><%= submit_tag "Go", class: "rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-medium text-white" %></noscript>
+    <% end %>
+  </div>
+
+  <%# Sections: Reading, Read, Unread (filtered to one when a status is selected) %>
+  <% @sections.each do |status| %>
+    <% books = @books_by_status[status] || [] %>
+    <section class="mb-10">
+      <div class="mb-3 flex items-center gap-2">
+        <h2 class="text-xl font-semibold text-stone-900"><%= status.titleize %></h2>
+        <span class="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-500"><%= books.size %></span>
+      </div>
+
+      <% if books.any? %>
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <%= render partial: "book_card", collection: books, as: :book %>
+        </div>
+      <% else %>
+        <p class="text-sm text-stone-400">No <%= status %> books.</p>
+      <% end %>
+    </section>
+  <% end %>
+<% else %>
+  <div class="rounded-xl border border-dashed border-stone-300 bg-white p-12 text-center">
+    <%= render "shared/logo", class: "mx-auto h-16 w-16 opacity-30" %>
+    <h2 class="mt-4 text-lg font-semibold text-stone-900">Your library is empty</h2>
+    <p class="mt-1 text-stone-500">Add the book you're reading and start keeping notes as you go.</p>
+    <%= link_to "Add your first book", new_book_path,
+          class: "mt-6 inline-block rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-700" %>
+  </div>
+<% end %>

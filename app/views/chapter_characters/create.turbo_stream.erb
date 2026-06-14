@@ -1,0 +1,8 @@
+<%# Add the new card, drop the empty-state, and refresh the add form. %>
+<%= turbo_stream.remove "no_characters" %>
+<%= turbo_stream.append "chapter_characters" do %>
+  <%= render "chapter_characters/chapter_character", chapter_character: @chapter_character %>
+<% end %>
+<%= turbo_stream.replace "add_character" do %>
+  <%= render "chapters/add_character", chapter: @chapter %>
+<% end %>

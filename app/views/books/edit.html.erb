@@ -1,0 +1,15 @@
+<% content_for :title, "Edit #{@book.title}" %>
+
+<div class="mx-auto max-w-2xl">
+  <%= link_to "← Back to book", @book, class: "text-sm text-stone-500 hover:text-stone-700" %>
+  <h1 class="mt-2 mb-6 text-3xl font-bold tracking-tight text-stone-900">Edit book</h1>
+  <%= render "form", book: @book %>
+
+  <div class="mt-10 border-t border-stone-200 pt-6">
+    <h2 class="text-sm font-semibold text-stone-700">Danger zone</h2>
+    <p class="mt-1 text-sm text-stone-500">Deleting a book permanently removes it and all of its chapters and characters. This can't be undone.</p>
+    <%= button_to "Delete this book", @book, method: :delete,
+          class: "mt-3 rounded-lg border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 cursor-pointer",
+          form: { data: { turbo_confirm: "Delete \"#{@book.title}\" and all its chapters and characters? This can't be undone." } } %>
+  </div>
+</div>

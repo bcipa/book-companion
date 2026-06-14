@@ -1,0 +1,7 @@
+<% content_for :title, "Add character" %>
+
+<div class="mx-auto max-w-2xl">
+  <%= link_to "← Back to #{@book.title}", @book, class: "text-sm text-stone-500 hover:text-stone-700" %>
+  <h1 class="mt-2 mb-6 text-3xl font-bold tracking-tight text-stone-900">Add character</h1>
+  <%= render "form", character: @character %>
+</div>

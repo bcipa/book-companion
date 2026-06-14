@@ -1,0 +1,73 @@
+<%= form_with model: book, class: "space-y-6" do |f| %>
+<% if book.errors.any? %>
+<div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+  <p class="font-medium"><%= pluralize(book.errors.count, "error") %> stopped this from saving:</p>
+  <ul class="mt-1 list-inside list-disc">
+    <% book.errors.full_messages.each do |message| %>
+    <li><%= message %></li>
+    <% end %>
+  </ul>
+</div>
+<% end %>
+
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-[1fr_10rem]">
+  <div>
+    <%= f.label :title, class: "block text-sm font-medium text-stone-700" %>
+    <%= f.text_field :title, data: { hardcover_target: "title" }, class: "mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 shadow-sm focus:border-stone-500 focus:ring-stone-500" %>
+  </div>
+  <div>
+    <%= f.label :status, "Reading status", class: "block text-sm font-medium text-stone-700" %>
+    <%= f.select :status, Book.statuses.keys.map { |s| [ s.titleize, s ] }, {},
+          class: "mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 shadow-sm focus:border-stone-500 focus:ring-stone-500" %>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+  <div>
+    <%= f.label :author, class: "block text-sm font-medium text-stone-700" %>
+    <%= f.text_field :author, data: { hardcover_target: "author" }, class: "mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 shadow-sm focus:border-stone-500 focus:ring-stone-500" %>
+  </div>
+  <div>
+    <%= f.label :year, "Year published", class: "block text-sm font-medium text-stone-700" %>
+    <%= f.number_field :year, data: { hardcover_target: "year" }, class: "mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 shadow-sm focus:border-stone-500 focus:ring-stone-500" %>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+  <div>
+    <%= f.label :genres, class: "block text-sm font-medium text-stone-700" %>
+    <%= f.text_field :genres, placeholder: "Fantasy, Adventure", data: { hardcover_target: "genres" }, class: "mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 shadow-sm focus:border-stone-500 focus:ring-stone-500" %>
+    <p class="mt-1 text-xs text-stone-400">Comma-separated.</p>
+  </div>
+  <div>
+    <%= f.label :themes, class: "block text-sm font-medium text-stone-700" %>
+    <%= f.text_field :themes, placeholder: "Power, Friendship", data: { hardcover_target: "themes" }, class: "mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 shadow-sm focus:border-stone-500 focus:ring-stone-500" %>
+    <p class="mt-1 text-xs text-stone-400">Comma-separated.</p>
+  </div>
+</div>
+
+<div>
+  <%= f.label :cover, "Cover image", class: "block text-sm font-medium text-stone-700" %>
+  <% if book.cover.attached? %>
+  <%= image_tag book.cover, class: "mt-2 h-32 w-auto rounded border border-stone-200" %>
+  <% end %>
+  <%# Cover chosen from a Hardcover result (downloaded on save) %>
+  <div data-hardcover-target="coverPreviewWrap" class="mt-2 hidden">
+    <p class="text-xs text-stone-400">Cover from Hardcover (saved with the book):</p>
+    <%= image_tag "", data: { hardcover_target: "coverPreview" }, class: "mt-1 h-32 w-auto rounded border border-stone-200" %>
+  </div>
+  <%= hidden_field_tag "book[cover_url]", nil, data: { hardcover_target: "coverUrl" } %>
+  <%= f.file_field :cover, accept: "image/*", class: "mt-1 block w-full text-sm text-stone-600 file:mr-4 file:rounded-lg file:border-0 file:bg-stone-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-stone-700 hover:file:bg-stone-200" %>
+  <p class="mt-1 text-xs text-stone-400">Upload a file, or pick a Hardcover result above to use its cover.</p>
+</div>
+
+<div>
+  <%= f.label :description, "Description", class: "block text-sm font-medium text-stone-700" %>
+  <%= f.text_area :description, rows: 5, placeholder: "Description", data: { hardcover_target: "description" }, class: "mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 shadow-sm focus:border-stone-500 focus:ring-stone-500" %>
+</div>
+
+<div class="flex items-center gap-3">
+  <%= f.submit class: "rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-700 cursor-pointer" %>
+  <%= link_to "Cancel", (book.persisted? ? book : books_path), class: "text-sm font-medium text-stone-500 hover:text-stone-700" %>
+</div>
+<% end %>

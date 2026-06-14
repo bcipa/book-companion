@@ -1,0 +1,71 @@
+<%# Relationships section for a character. Local: character: %>
+<% others = character.other_characters %>
+<% links = character.relationship_links %>
+
+<section>
+  <h2 class="text-xl font-semibold text-stone-900">Relationships <span class="text-stone-400">(<%= links.size %>)</span></h2>
+
+  <div class="mt-3 space-y-2">
+    <% links.each do |link| %>
+      <div class="rounded-lg border border-stone-200 bg-white p-4" data-controller="editable">
+        <div class="flex items-start justify-between gap-3">
+          <p class="text-stone-900">
+            <span class="rounded-full bg-fuchsia-100 px-2.5 py-0.5 text-xs font-medium text-fuchsia-800"><%= link[:label].titleize %></span>
+            <%= link_to link[:other].name, link[:other], class: "ml-1 font-medium hover:underline" %>
+          </p>
+          <div class="flex shrink-0 items-center gap-1">
+            <button type="button" data-action="editable#edit"
+                    class="rounded px-2 py-1 text-xs font-medium text-stone-500 transition hover:bg-stone-100 hover:text-stone-700 cursor-pointer">Edit</button>
+            <%= button_to "Remove", character_relationship_path(link[:rel]), method: :delete,
+                  class: "rounded px-2 py-1 text-xs font-medium text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 cursor-pointer",
+                  form: { data: { turbo_confirm: "Remove this relationship?" } } %>
+          </div>
+        </div>
+
+        <%# Note: read-only, full width, edited via the toggle above %>
+        <div data-editable-target="view" class="mt-1">
+          <p class="text-sm <%= link[:rel].description.present? ? "text-stone-600" : "italic text-stone-400" %>">
+            <%= link[:rel].description.presence || "No note yet." %>
+          </p>
+        </div>
+
+        <div data-editable-target="form" class="mt-2 hidden">
+          <%= form_with model: link[:rel], class: "flex flex-col gap-2 sm:flex-row sm:items-end" do |f| %>
+            <% unless link[:incoming] %>
+              <%= f.select :kind, CharacterRelationship::KINDS.map { |k| [ k.titleize, k ] }, {},
+                    class: "rounded-lg border border-stone-300 px-3 py-2 text-sm sm:w-36" %>
+            <% end %>
+            <%= f.text_field :description, placeholder: "Note about this relationship…",
+                  class: "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" %>
+            <%= f.submit "Save", class: "shrink-0 rounded-lg bg-stone-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-stone-700 cursor-pointer" %>
+            <button type="button" data-action="editable#cancel"
+                    class="shrink-0 text-sm font-medium text-stone-500 hover:text-stone-700 cursor-pointer">Cancel</button>
+          <% end %>
+          <% if link[:incoming] %>
+            <p class="mt-1 text-xs text-stone-400">Type is set on <%= link[:other].name %>'s page.</p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <% if links.empty? %>
+      <p class="text-sm text-stone-400">No relationships yet.</p>
+    <% end %>
+  </div>
+
+  <% if others.any? %>
+    <%= form_with model: [character, CharacterRelationship.new],
+          class: "mt-3 flex flex-col gap-3 rounded-lg border border-dashed border-stone-300 bg-white p-4" do |f| %>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <%= f.select :kind, CharacterRelationship::KINDS.map { |k| [k.titleize, k] }, {},
+              class: "rounded-lg border border-stone-300 px-3 py-2 text-sm sm:w-40" %>
+        <%= f.collection_select :related_character_id, others, :id, :name,
+              { prompt: "Which character…" },
+              { class: "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" } %>
+      </div>
+      <%= f.text_field :description, placeholder: "Optional detail (e.g. estranged, secretly)…", class: "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" %>
+      <%= f.submit "Add relationship", class: "self-start rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-700 cursor-pointer" %>
+    <% end %>
+  <% else %>
+    <p class="mt-3 text-sm text-stone-400">Add more characters to this book to link relationships.</p>
+  <% end %>
+</section>

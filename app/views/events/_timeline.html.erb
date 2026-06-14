@@ -1,0 +1,30 @@
+<%# Event timeline for any eventable (Book, Chapter, Character). Local: eventable: %>
+<% book = eventable.is_a?(Book) ? eventable : eventable.book %>
+<% events = eventable.events.ordered.to_a %>
+
+<section>
+  <h2 class="text-xl font-semibold text-stone-900">Timeline <span class="text-stone-400">(<%= events.size %>)</span></h2>
+
+  <ol class="mt-3 space-y-2">
+    <% events.each_with_index do |event, i| %>
+      <%= render "events/event", event: event, first: i.zero?, last: i == events.size - 1 %>
+    <% end %>
+  </ol>
+  <% if events.empty? %>
+    <p class="mt-3 text-sm text-stone-400">No events yet — add the first one below.</p>
+  <% end %>
+
+  <%# Add an event %>
+  <%= form_with model: Event.new, url: events_path, class: "mt-3 space-y-3 rounded-lg border border-dashed border-stone-300 bg-white p-4" do |f| %>
+    <%= hidden_field_tag :eventable_type, eventable.class.name %>
+    <%= hidden_field_tag :eventable_id, eventable.id %>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <%= f.text_field :title, placeholder: "Event title", class: "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" %>
+      <%= f.collection_select :location_id, book.locations, :id, :name,
+            { include_blank: "No location" },
+            { class: "rounded-lg border border-stone-300 px-3 py-2 text-sm sm:w-48" } %>
+    </div>
+    <%= f.text_area :description, rows: 2, placeholder: "What happens…", class: "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" %>
+    <%= f.submit "Add event", class: "rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-700 cursor-pointer" %>
+  <% end %>
+</section>

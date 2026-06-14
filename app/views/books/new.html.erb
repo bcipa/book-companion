@@ -1,0 +1,12 @@
+<% content_for :title, "Add a book" %>
+
+<div class="mx-auto max-w-2xl" data-controller="hardcover">
+  <%= link_to "← Back to library", books_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
+  <h1 class="mt-2 mb-6 text-3xl font-bold tracking-tight text-stone-900">Add a book</h1>
+
+  <div class="mb-6">
+    <%= render "books/hardcover" %>
+  </div>
+
+  <%= render "form", book: @book %>
+</div>

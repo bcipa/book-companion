@@ -1,0 +1,40 @@
+<% content_for :title, @event.title %>
+
+<%= link_to "← Back", @event.eventable, class: "text-sm text-stone-500 hover:text-stone-700" %>
+
+<div class="mt-3 flex items-start justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight text-stone-900"><%= @event.title %></h1>
+    <% if @event.location %>
+      <%= link_to @event.location.name, @event.location, class: "mt-1 inline-block rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800 hover:bg-teal-200" %>
+    <% end %>
+  </div>
+  <%= link_to "Edit", edit_event_path(@event), class: "shrink-0 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50" %>
+</div>
+
+<div class="mt-6 space-y-10">
+  <% if @event.description.present? %>
+    <section>
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-400">Description</h2>
+      <div class="mt-2 whitespace-pre-line text-stone-700"><%= @event.description %></div>
+    </section>
+  <% end %>
+
+  <% if @event.characters.any? %>
+    <section>
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-400">Characters involved</h2>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <% @event.characters.order(:name).each do |character| %>
+          <%= link_to character.name, character, class: "rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-700 transition hover:bg-stone-200" %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section>
+    <h2 class="text-xl font-semibold text-stone-900">Notes</h2>
+    <div class="mt-3">
+      <%= render "notes/notes", notable: @event %>
+    </div>
+  </section>
+</div>

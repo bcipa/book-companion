@@ -1,0 +1,6 @@
+<div id="<%= dom_id(note) %>" class="flex items-start justify-between gap-3 rounded-lg border border-stone-200 bg-white <%= notes_compact?(note.notable) ? "p-3" : "p-4" %>">
+  <p class="whitespace-pre-line text-sm text-stone-700"><%= note.body %></p>
+  <%= button_to "✕", note_path(note), method: :delete,
+        class: "shrink-0 rounded px-2 py-0.5 text-xs text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 cursor-pointer",
+        form: { data: { turbo_confirm: "Delete this note?" } } %>
+</div>

@@ -1,0 +1,5 @@
+<%# Append the new note and reset the form. %>
+<%= turbo_stream.append dom_id(@notable, :notes), @note %>
+<%= turbo_stream.replace dom_id(@notable, :new_note) do %>
+  <%= render "notes/form", notable: @notable %>
+<% end %>

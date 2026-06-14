@@ -1,0 +1,8 @@
+<%# Reusable notes UI for any notable (Chapter, Character, ChapterCharacter).
+    Local: notable: — styling/placeholder come from the notable's type. %>
+<div class="space-y-2">
+  <div id="<%= dom_id(notable, :notes) %>" class="space-y-2">
+    <%= render notable.notes.order(:created_at) %>
+  </div>
+  <%= render "notes/form", notable: notable %>
+</div>

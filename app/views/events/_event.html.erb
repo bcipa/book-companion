@@ -1,0 +1,29 @@
+<%# locals: event, first, last %>
+<li id="<%= dom_id(event) %>" class="flex items-start gap-3 rounded-lg border border-stone-200 bg-white p-4">
+  <div class="flex flex-col items-center gap-1 pt-0.5">
+    <% unless first %>
+      <%= button_to "↑", move_event_path(event, direction: :up), method: :patch,
+            class: "rounded px-1.5 text-xs text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 cursor-pointer" %>
+    <% end %>
+    <span class="text-xs font-semibold text-stone-400"><%= event.position %></span>
+    <% unless last %>
+      <%= button_to "↓", move_event_path(event, direction: :down), method: :patch,
+            class: "rounded px-1.5 text-xs text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 cursor-pointer" %>
+    <% end %>
+  </div>
+
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center gap-2">
+      <%= link_to event.title, event, class: "font-medium text-stone-900 hover:underline" %>
+      <% if event.location %>
+        <%= link_to event.location.name, event.location, class: "rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800 hover:bg-teal-200" %>
+      <% end %>
+    </div>
+    <% if event.description.present? %>
+      <p class="mt-1 line-clamp-2 text-sm text-stone-600"><%= event.description %></p>
+    <% end %>
+    <% if event.notes.any? %>
+      <p class="mt-1 text-xs text-stone-400"><%= pluralize(event.notes.size, "note") %></p>
+    <% end %>
+  </div>
+</li>

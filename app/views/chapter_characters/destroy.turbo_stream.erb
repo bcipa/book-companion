@@ -1,0 +1,10 @@
+<%# Remove the card, refresh the add form, and restore the empty-state if needed. %>
+<%= turbo_stream.remove dom_id(@chapter_character) %>
+<%= turbo_stream.replace "add_character" do %>
+  <%= render "chapters/add_character", chapter: @chapter %>
+<% end %>
+<% if @chapter.chapter_characters.reload.empty? %>
+  <%= turbo_stream.append "chapter_characters" do %>
+    <p id="no_characters" class="text-sm text-stone-400">No characters added to this chapter yet.</p>
+  <% end %>
+<% end %>

@@ -1,0 +1,4 @@
+<%# Replace just this card so the badge/summary reflect the saved values. %>
+<%= turbo_stream.replace dom_id(@chapter_character) do %>
+  <%= render "chapter_characters/chapter_character", chapter_character: @chapter_character %>
+<% end %>
